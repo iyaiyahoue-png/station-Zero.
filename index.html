@@ -2906,8 +2906,8 @@ async function makeFbRoom() {
       };
       const errs = []; const fail = e => { if (dead) return; errs.forEach(f => f({ code: (e && e.code) || 'permission_denied', message: String(e && e.message || e) })); };
       const onAdd = s => put(s.key, s.val()), onChg = s => put(s.key, s.val()), onRem = s => { delete map[s.key]; delete raw[s.key]; kick(); };
-      await meRef.onDisconnect().remove();
       await meRef.set({ u: uid, d: '{}' });
+      try { await meRef.onDisconnect().remove(); } catch (e) { console.warn('onDisconnect', e); }
       base.on('child_added', onAdd, fail); base.on('child_changed', onChg, fail); base.on('child_removed', onRem, fail);
       map[peerId] = Object.freeze({}); raw[peerId] = '{}';
       let wq = null, wbusy = false;
